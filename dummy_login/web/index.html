@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dummy login page with GA4 and GTM tracking.">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Dummy Login">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Dummy Login</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- ============================================================
+       TRACKING CONFIGURATION  -  EDIT THESE TWO VALUES
+       GTM_ID : Tag Manager container ID  (GTM-XXXXXXX)
+       GA4_ID : GA4 Measurement ID        (G-XXXXXXXXXX)
+       While a value still contains "X" placeholders, that tool is
+       skipped, so the app runs fine without real IDs.
+       ============================================================ -->
+  <script>
+    window.TRACKING_CONFIG = {
+      GTM_ID: 'GTM-XXXXXXX',
+      GA4_ID: 'G-XXXXXXXXXX',
+      // true  = GA4 is loaded directly via gtag.js (no GTM tag needed for GA4)
+      // false = GA4 is expected to be configured inside the GTM container
+      GA4_DIRECT: true,
+      DEBUG: true // logs every event to the browser console
+    };
+  </script>
+
+  <script>
+    (function () {
+      var cfg = window.TRACKING_CONFIG;
+      var isReal = function (id) { return id && id.indexOf('XXXX') === -1; };
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+
+      // ---- Google Tag Manager ----
+      if (isReal(cfg.GTM_ID)) {
+        window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var g = document.createElement('script');
+        g.async = true;
+        g.src = 'https://www.googletagmanager.com/gtm.js?id=' + cfg.GTM_ID;
+        document.head.appendChild(g);
+      }
+
+      // ---- Google Analytics 4 (direct gtag.js) ----
+      if (cfg.GA4_DIRECT && isReal(cfg.GA4_ID)) {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + cfg.GA4_ID;
+        document.head.appendChild(s);
+        window.gtag('js', new Date());
+        // page_view is sent manually from Flutter (single-page app)
+        window.gtag('config', cfg.GA4_ID, { send_page_view: false });
+      }
+
+      // ---- Single entry point used by the Flutter app ----
+      // GTM receives {event: name, ...params} on dataLayer.
+      // GA4 (direct mode) receives a gtag('event', name, params).
+      window.trackEvent = function (name, params) {
+        params = params || {};
+        var payload = { event: name };
+        for (var k in params) { payload[k] = params[k]; }
+        window.dataLayer.push(payload);
+        if (cfg.GA4_DIRECT && isReal(cfg.GA4_ID)) {
+          window.gtag('event', name, params);
+        }
+        if (cfg.DEBUG) { console.log('[analytics]', name, JSON.stringify(params)); }
+      };
+    })();
+  </script>
+</head>
+<body>
+  <!-- GTM noscript fallback: replace GTM-XXXXXXX with your container ID -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-XXXXXXX"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
